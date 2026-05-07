@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do Web App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #1e3c72;
+    }
+
+    .input-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input {
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .add-btn {
+      background: #1e3c72;
+      color: white;
+    }
+
+    .add-btn:hover {
+      background: #16325c;
+    }
+
+    ul {
+      list-style: none;
+      margin-top: 20px;
+    }
+
+    li {
+      background: #f4f4f4;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .task-info {
+      flex: 1;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .task-date {
+      font-size: 13px;
+      color: #555;
+      margin-top: 5px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .complete-btn {
+      background: green;
+      color: white;
+    }
+
+    .edit-btn {
+      background: orange;
+      color: white;
+    }
+
+    .delete-btn {
+      background: crimson;
+      color: white;
+    }
+
+    .complete-btn:hover {
+      background: darkgreen;
+    }
+
+    .edit-btn:hover {
+      background: darkorange;
+    }
+
+    .delete-btn:hover {
+      background: darkred;
+    }
+
+    @media (max-width: 500px) {
+      li {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>To-Do Web App</h1>
+
+    <div class="input-section">
+      <input type="text" id="taskInput" placeholder="Enter task..." />
+      <input type="datetime-local" id="taskDate" />
+      <button class="add-btn" onclick="addTask()">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    function saveTasks() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      const taskList = document.getElementById('taskList');
+      taskList.innerHTML = '';
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+
+        li.innerHTML = `
+          <div class="task-info">
+            <div class="${task.completed ? 'completed' : ''}">
+              ${task.name}
+            </div>
+            <div class="task-date">
+              ${task.date ? 'Due: ' + task.date : ''}
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="complete-btn" onclick="toggleComplete(${index})">
+              ${task.completed ? 'Undo' : 'Done'}
+            </button>
+            <button class="edit-btn" onclick="editTask(${index})">Edit</button>
+            <button class="delete-btn" onclick="deleteTask(${index})">Delete</button>
+          </div>
+        `;
+
+        taskList.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const taskInput = document.getElementById('taskInput');
+      const taskDate = document.getElementById('taskDate');
+
+      const taskName = taskInput.value.trim();
+      const dateValue = taskDate.value;
+
+      if (taskName === '') {
+        alert('Please enter a task');
+        return;
+      }
+
+      tasks.push({
+        name: taskName,
+        date: dateValue,
+        completed: false
+      });
+
+      saveTasks();
+      renderTasks();
+
+      taskInput.value = '';
+      taskDate.value = '';
+    }
+
+    function toggleComplete(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      renderTasks();
+    }
+
+    function editTask(index) {
+      const newTask = prompt('Edit task', tasks[index].name);
+
+      if (newTask !== null && newTask.trim() !== '') {
+        tasks[index].name = newTask.trim();
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
